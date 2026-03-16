@@ -23,7 +23,7 @@ before others updated it, the final count was not zero.
 
 ### Experiment Results (5 Runs):
 1. Run 1: 88
-2. Run 3: 92
+2. Run 2: 92
 3. Run 3: 84
 4. Run 4: 90
 5. Run 5: 86
@@ -35,10 +35,10 @@ before others updated it, the final count was not zero.
 
 ---
 
-## 3. Level 4 & 5: The Mutex Patch & Public API
+## 3. Level 4: The Mutex Patch
 I patched the race condition using `flock` to create an exclusive lock on 
-`inventory.lock`. This ensures atomic transactions. I also exposed this 
-via a Public API with restricted permissions (`o+x` on home).
+`inventory.lock`. This ensures atomic transactions even during heavy 
+concurrent access.
 
 ### Verification Output (Inventory at 0):
 ![Level 4 Success](level4.jpg)
@@ -47,10 +47,24 @@ results in exactly 0 inventory.*
 
 ---
 
-## 4. Level 6: Secure Drop Zone (Sticky Bit)
+## 4. Level 5: Red Team vs Blue Team (Public API)
+I established a Public API in a DMZ folder (`public_api`). By configuring 
+directory traversal (`o+x`) and specific file permissions (`o+rw`), I 
+allowed my partner (**g11-run-chandara**) to interact with my service 
+while maintaining security.
+
+### Red Team Attack Verification:
+![Level 5 Results](level5.jpg)
+*This screenshot verifies that my partner's bot swarm successfully hit my 
+API, as evidenced by the concurrent logs in sales.log.*
+
+---
+
+## 5. Level 6: Secure Drop Zone (Sticky Bit)
 I created the `vendor_reports` directory with `777` permissions and 
-applied the **Sticky Bit** (`+t`). This prevents users from deleting files 
-they do not own.
+applied the **Sticky Bit** (`+t`). This ensures that in a shared 
+environment, users can create files but cannot delete files owned by 
+others.
 
 ### Permission Verification:
 ![Level 6 Sticky Bit](level6.jpg)
@@ -58,10 +72,10 @@ they do not own.
 
 ---
 
-## 5. Level 7: Forensic Cleanup Script
+## 6. Level 7: Forensic Cleanup Script
 I developed a Bash script using a `for` loop and string manipulation to 
-automatically sort files into directories based on their extensions (.log, 
-.csv, .tmp).
+automatically sort legacy files into organized directories based on their 
+extensions (.log, .csv, .tmp).
 
 ### Cleanup Verification:
 ![Level 7 Cleanup](level7.jpg)
